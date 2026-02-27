@@ -1,14 +1,29 @@
 import io.qameta.allure.junit4.DisplayName;
 import model.CourierModel;
+import model.CourierModelLogin;
 import org.junit.*;
 import static data.TestData.*;
 import static java.net.HttpURLConnection.*;
 import static org. hamcrest.Matchers.*;
-import static steps.CourierSteps.createCourier;
+import static steps.CourierSteps.*;
 
 public class CourierCreateTest extends BaseApiTest {
 
     String uniqueLogin = LOGIN + System.currentTimeMillis();
+
+    @After
+    public void tearDown() {
+        CourierModelLogin loginData = new CourierModelLogin(uniqueLogin, PASSWORD);
+         try {
+             Integer id = loginCourier(loginData)
+                .jsonPath()
+                .getInt("id");
+            deleteCourier (id);
+          }
+          catch(NullPointerException e){
+         }
+
+    }
 
     @Test
     @DisplayName("POST courier — successful courier creation")
